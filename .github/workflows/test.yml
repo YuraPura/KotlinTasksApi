@@ -29,3 +29,12 @@ jobs:
           DB_PASSWORD: unused
           JWT_SECRET: temporary-test-key-for-this-run-only
           ADMIN_PASSWORD: temporary-admin
+      - name: Check Docker Compose
+        env:
+          DB_PASSWORD: temporary-db
+          JWT_SECRET: temporary-test-key-for-this-run-only
+          ADMIN_PASSWORD: temporary-admin
+        run: |
+          docker compose up --build -d
+          curl --retry 12 --retry-delay 3 --retry-all-errors -fsS http://localhost:8080/docs/index.html
+          docker compose down

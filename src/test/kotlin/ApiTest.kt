@@ -34,7 +34,7 @@ class ApiTest {
 
     @Test
     fun crud() = testApplication {
-        application { module() }
+        application(io.ktor.server.application.Application::module)
         val token = client.register()
         val response = client.post("/tasks") {
             bearerAuth(token)
@@ -63,7 +63,7 @@ class ApiTest {
 
     @Test
     fun errors() = testApplication {
-        application { module() }
+        application(io.ktor.server.application.Application::module)
         assertEquals(401, client.get("/tasks").status.value)
         val token = client.register()
         for (path in listOf("/tasks/abc", "/tasks/0", "/tasks?done=no")) {
@@ -82,7 +82,7 @@ class ApiTest {
 
     @Test
     fun chat() = testApplication {
-        application { module() }
+        application(io.ktor.server.application.Application::module)
         val token = client.register()
         val socket = createClient { install(WebSockets) }
         socket.webSocket(path = "/chat", request = { bearerAuth(token) }) {
@@ -94,7 +94,7 @@ class ApiTest {
 
     @Test
     fun docs() = testApplication {
-        application { module() }
+        application(io.ktor.server.application.Application::module)
         assertEquals(200, client.get("/docs/index.html").status.value)
         assertTrue(client.get("/docs/openapi.json").bodyAsText().contains("/tasks"))
     }

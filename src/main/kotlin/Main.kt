@@ -42,9 +42,10 @@ fun Application.module() {
     install(CallLogging)
     install(WebSockets) { maxFrameSize = 4096 }
     install(StatusPages) {
-        exception<IllegalArgumentException> { call, _ -> call.respond(HttpStatusCode.BadRequest) }
-        exception<BadRequestException> { call, _ -> call.respond(HttpStatusCode.BadRequest) }
+        exception<IllegalArgumentException> { call, _ -> call.respond(HttpStatusCode.BadRequest, mapOf("error" to "Invalid input")) }
+        exception<BadRequestException> { call, _ -> call.respond(HttpStatusCode.BadRequest, mapOf("error" to "Invalid input")) }
         exception<Throwable> { call, cause ->
+            if (cause is java.util.concurrent.CancellationException) throw cause
             call.application.log.error("Request failed", cause)
             call.respond(HttpStatusCode.InternalServerError, mapOf("error" to "Server error"))
         }
